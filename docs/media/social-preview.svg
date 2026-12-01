@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#f4f2ea" />
+  <text x="72" y="150" font-family="'Archivo Variable', Arial, sans-serif" font-size="84" font-weight="760" font-stretch="80%" fill="#1b2127" letter-spacing="-1.5">Lights, roundabout</text>
+  <text x="72" y="236" font-family="'Archivo Variable', Arial, sans-serif" font-size="84" font-weight="760" font-stretch="80%" fill="#1b2127" letter-spacing="-1.5">or stop signs?</text>
+  <text x="74" y="296" font-family="'Newsreader Variable', Georgia, serif" font-size="31" fill="#5b6570">The same cars through three junctions at once.</text>
+
+  <g transform="translate(72 348)">
+    <rect width="340" height="220" rx="8" fill="#e4e6d6" />
+    <rect x="146" width="48" height="220" fill="#4b5158" />
+    <rect y="86" width="340" height="48" fill="#4b5158" />
+    <circle cx="132" cy="72" r="9" fill="#2aa866" stroke="#1b2127" stroke-width="4" />
+    <circle cx="208" cy="148" r="9" fill="#2aa866" stroke="#1b2127" stroke-width="4" />
+    <circle cx="208" cy="72" r="9" fill="#df3b30" stroke="#1b2127" stroke-width="4" />
+    <circle cx="132" cy="148" r="9" fill="#df3b30" stroke="#1b2127" stroke-width="4" />
+    <rect x="152" y="18" width="13" height="30" rx="4" fill="#f6f4ea" />
+    <rect x="175" y="170" width="13" height="30" rx="4" fill="#f6f4ea" />
+    <rect x="236" y="92" width="30" height="13" rx="4" fill="#f4b740" />
+    <rect x="276" y="92" width="30" height="13" rx="4" fill="#f4b740" />
+    <rect x="34" y="115" width="30" height="13" rx="4" fill="#e2452f" />
+    <rect x="74" y="115" width="30" height="13" rx="4" fill="#f4b740" />
+    <rect y="212" width="340" height="8" fill="#cf5a00" />
+  </g>
+  <g transform="translate(470 348)">
+    <rect width="340" height="220" rx="8" fill="#e4e6d6" />
+    <rect x="140" width="60" height="220" fill="#4b5158" />
+    <rect y="80" width="340" height="60" fill="#4b5158" />
+    <circle cx="170" cy="110" r="74" fill="#4b5158" />
+    <circle cx="170" cy="110" r="44" fill="#b4c49d" />
+    <rect x="146" y="14" width="13" height="30" rx="4" fill="#f6f4ea" />
+    <rect x="224" y="74" width="30" height="13" rx="4" fill="#f6f4ea" transform="rotate(-50 239 80)" />
+    <rect x="96" y="140" width="30" height="13" rx="4" fill="#f6f4ea" transform="rotate(-48 111 146)" />
+    <rect x="270" y="122" width="30" height="13" rx="4" fill="#f6f4ea" />
+    <rect y="212" width="340" height="8" fill="#00846a" />
+  </g>
+  <g transform="translate(868 348)">
+    <rect width="340" height="220" rx="8" fill="#e4e6d6" />
+    <rect x="146" width="48" height="220" fill="#4b5158" />
+    <rect y="86" width="340" height="48" fill="#4b5158" />
+    <g fill="#df3b30">
+      <circle cx="132" cy="72" r="10" />
+      <circle cx="208" cy="148" r="10" />
+      <circle cx="208" cy="72" r="10" />
+      <circle cx="132" cy="148" r="10" />
+    </g>
+    <rect x="152" y="46" width="13" height="30" rx="4" fill="#f4b740" />
+    <rect x="152" y="6" width="13" height="30" rx="4" fill="#e2452f" />
+    <rect x="175" y="144" width="13" height="30" rx="4" fill="#f4b740" />
+    <rect x="175" y="184" width="13" height="30" rx="4" fill="#e2452f" />
+    <rect x="204" y="92" width="30" height="13" rx="4" fill="#f4b740" />
+    <rect x="244" y="92" width="30" height="13" rx="4" fill="#e2452f" />
+    <rect x="284" y="92" width="30" height="13" rx="4" fill="#e2452f" />
+    <rect x="106" y="115" width="30" height="13" rx="4" fill="#f4b740" />
+    <rect x="66" y="115" width="30" height="13" rx="4" fill="#e2452f" />
+    <rect y="212" width="340" height="8" fill="#bb2d6b" />
+  </g>
+  <text x="1208" y="612" text-anchor="end" font-family="'Archivo Variable', Arial, sans-serif" font-size="22" font-weight="600" fill="#5b6570">Crossflow · mehmetburaktaskaya.github.io/crossflow</text>
+</svg>
