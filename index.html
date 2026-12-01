@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crossflow: traffic light, roundabout or four-way stop?</title>
+    <meta
+      name="description"
+      content="The same cars, arriving at the same moments and wanting the same turns, sent through three junctions at once: traffic lights, a roundabout and an all-way stop. A microscopic traffic simulation that looks for the demand at which the ranking flips."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Traffic light, roundabout or four-way stop?" />
+    <meta
+      property="og:description"
+      content="Three junctions, one stream of cars. Which control gets everyone through fastest depends on how many cars there are, where they come from and how many of them turn left."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/crossflow/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // Set before the first paint, so a visitor in dark mode never sees a light flash.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Lights, roundabout or stop signs?</h1>
+        <p class="deck">
+          Three junctions get the same cars at the same moments, each wanting the same turn. Only
+          the rule for who goes first differs. Which one gets everyone through fastest depends on
+          how many cars there are and where they come from.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+          <div class="stepper" role="group" aria-label="Time scale">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="rate" aria-live="off">8×</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+          <button id="finish" type="button" aria-keyshortcuts="S">Skip to the end</button>
+          <button id="follow" type="button" aria-keyshortcuts="F" aria-pressed="false">
+            Follow one car
+          </button>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <p class="clock" id="clock"></p>
+
+        <div id="lanes"></div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <section class="follow" id="follow-panel" aria-labelledby="follow-title" hidden>
+          <div class="follow-head">
+            <h2 id="follow-title"></h2>
+            <button class="quiet" id="follow-stop" type="button">Stop following</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Junction</th>
+                <th scope="col">Where it is</th>
+                <th scope="col">Delay</th>
+                <th scope="col">Stops</th>
+              </tr>
+            </thead>
+            <tbody id="follow-rows"></tbody>
+          </table>
+          <canvas
+            id="follow-canvas"
+            role="img"
+            aria-label="Distance of the followed car from the junction against time, one line per junction"
+          ></canvas>
+          <p class="follow-note">
+            One driver, three fates. The lines are the same car in the three junctions: time runs to
+            the right, the road runs upwards, and a flat stretch is the car standing still. Click
+            any car to follow that one instead.
+          </p>
+        </section>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <span id="presets"></span>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 30 16" aria-hidden="true">
+                <rect
+                  x="1"
+                  y="4"
+                  width="14"
+                  height="8"
+                  rx="2"
+                  fill="var(--car)"
+                  stroke="var(--muted)"
+                  stroke-width="0.6"
+                />
+                <rect x="17" y="4" width="12" height="8" rx="2" fill="var(--car-warm)" />
+              </svg>
+              <span>On time, and half a minute late</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="1" y="4" width="14" height="8" rx="2" fill="var(--car-hot)" />
+              </svg>
+              <span>A minute and a half late, or worse</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" fill="none" stroke="var(--accent)" stroke-width="2" />
+              </svg>
+              <span>The car being followed</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.5" fill="var(--walker)" />
+              </svg>
+              <span>People on foot</span>
+            </li>
+          </ul>
+          <p>
+            Each picture is the same crossroads from above, 84 m across, with a different rule in
+            force. Traffic keeps to the right. East and west are the main road, north and south the
+            side street; that only matters for the green split and for the priority road. The label
+            on each arm counts the cars queueing there, including any that do not fit in the
+            picture. <em>Delay</em> is the time a trip takes beyond what the same trip would take
+            through an empty crossroads with nobody to give way to. <em>Stops per car</em> counts
+            every time a car comes to a stand, crawling up a queue included: a rough proxy for fuel
+            and annoyance, not a measurement of either.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel curves" id="curves" aria-labelledby="curves-title">
+        <div class="panel-head">
+          <h2 id="curves-title">Where the ranking flips</h2>
+          <p>
+            One rush is one roll of the dice, and one level of demand. So each junction is run again
+            at every level, <span id="sweep-count"></span>, with everything else as set above. The
+            curve is the mean delay per car. A diamond marks every place where two junctions swap
+            order, with a heavy outline where first place changes hands; the strip under the chart
+            is coloured by whichever is ahead.
+          </p>
+        </div>
+        <div class="panel-controls">
+          <button class="primary" id="sweep-run" type="button" aria-keyshortcuts="M">
+            Run again
+          </button>
+          <p id="sweep-status" role="status"></p>
+        </div>
+        <ul class="curve-key" id="curve-key" aria-label="Lines"></ul>
+        <div class="curve-grid">
+          <figure>
+            <figcaption>
+              <h3>More and more cars</h3>
+              <span>Mean delay against total demand, the arms keeping their shares</span>
+            </figcaption>
+            <canvas
+              id="demand-canvas"
+              role="img"
+              aria-label="Mean delay per car against total demand, one line per junction"
+            ></canvas>
+            <p class="panel-summary" id="demand-summary"></p>
+          </figure>
+          <figure>
+            <figcaption>
+              <h3>Main road against side street</h3>
+              <span>Mean delay as the same total moves onto the main road</span>
+            </figcaption>
+            <canvas
+              id="balance-canvas"
+              role="img"
+              aria-label="Mean delay per car against the main road's share of the demand, one line per junction"
+            ></canvas>
+            <p class="panel-summary" id="balance-summary"></p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>The cars</h3>
+            <p>
+              Cars reach a cordon 200 m from the centre on each arm, at random: the gap between two
+              arrivals is 1.5 s plus an exponentially distributed wait, so the stream is Poisson
+              with the impossible bumper-to-bumper arrivals removed. Each driver draws a turn.
+              Arrival times and turns come from the seed alone, one random stream per arm, so all
+              three junctions get exactly the same cars and changing one arm does not disturb
+              another. A trip ends at a second cordon 100 m beyond the junction.
+            </p>
+            <h3>Following the car ahead</h3>
+            <p>
+              Each driver picks the highest speed from which they could still stop behind the car
+              ahead if it braked as hard as it can, given that they only react after a delay. This
+              is Gipps’s car-following rule. With reaction time <var>τ</var>, braking <var>b</var> =
+              3 m/s² for both cars, gap <var>g</var> beyond the 2 m kept at a standstill, and the
+              leader at speed <var>v</var><sub>l</sub>:
+            </p>
+            <p class="equation">
+              <var>v</var> ≤ −<var>b</var><var>θ</var> + √(<var>b</var>²<var>θ</var>² + <var>v</var
+              ><sub>l</sub>² + 2<var>b</var><var>g</var>), &nbsp; <var>θ</var> = 1.5<var>τ</var>
+            </p>
+            <p>
+              The extra half reaction time is Gipps’s safety margin. It sets the headway in a moving
+              queue to 1.5<var>τ</var> plus the time to cover one car and its gap, 1.97 s at 50 km/h
+              with the default <var>τ</var> = 1 s, which is a saturation flow of about 1,830 cars an
+              hour; a flooded approach in the simulation discharges about 1,900. Cars accelerate at
+              a constant rate up to 50 km/h, slow to 22 km/h for a left turn, 16 km/h for a right
+              turn and 25 km/h on the roundabout, and a driver who has stopped waits one reaction
+              time before moving off. That last rule is what makes a queue start up as a wave and
+              costs the first seconds of a green.
+            </p>
+            <h3>Who goes first</h3>
+            <p>
+              The box of the crossroads is four quadrants. A right turn uses one, going straight on
+              two, a left turn three. A car is given the junction only when every quadrant on its
+              path is free of cars from other arms, and it holds each quadrant until its tail has
+              left it. A car that has not been given the junction brakes for its line. Because a car
+              is given all of its path or none of it, nobody ever stops in the box waiting for
+              somebody else in the box, which is what gridlock is.
+            </p>
+            <p>
+              <strong>Fixed-time lights</strong> run two phases, main road then side street, each
+              followed by 3 s of amber and 2 s of all-red. Left turns are permitted, not protected:
+              a left-turner waits for a gap in the oncoming traffic, in the single lane, with
+              everybody else behind it. One that sat out the green goes on amber.
+              <strong>Actuated lights</strong> use the same greens as maxima, but end a green after
+              5 s once no car is within 40 m on it and somebody is waiting on the other road, and
+              rest on green otherwise.
+            </p>
+            <p>
+              <strong>The roundabout</strong> has one lane, 24 m across at its centre line. A driver
+              enters if no circulating car will reach the entry within the critical gap <var>t</var
+              ><sub>c</sub>, and drivers follow each other in at the follow-up time <var>t</var
+              ><sub>f</sub>. The <strong>all-way stop</strong> makes every car stop at its line and
+              serves the drivers in the order they stopped; two whose paths do not touch go
+              together. <strong>The priority road</strong> gives the main road right of way and the
+              side street a give-way sign: main-road left turns give way to oncoming traffic,
+              side-street cars to everything on the main road, all by the same critical gap.
+            </p>
+            <h3>What gap-acceptance theory says</h3>
+            <p>
+              For an entry facing a random stream of <var>q</var> cars per second, Siegloch’s
+              formula gives the capacity as
+            </p>
+            <p class="equation">
+              <var>c</var> = (1 / <var>t</var><sub>f</sub>) · exp(−<var>q</var> (<var>t</var
+              ><sub>c</sub> − <var>t</var><sub>f</sub>/2))
+            </p>
+            <p>
+              The simulated roundabout entry is 6% under it with an empty circle, 16% under at 300
+              circulating cars an hour, and at less than half of it by 1,000. The formula assumes
+              exponential headways; cars that have queued to get onto the circle come round evenly
+              spaced, and an evenly spaced stream has no long gaps. The fitted curve of the 2010
+              Highway Capacity Manual, 1130·exp(−0.001<var>q</var><sub>h</sub>) with <var>q</var
+              ><sub>h</sub> per hour, is within 15% of the simulation up to 600 circulating cars an
+              hour and above it beyond.
+            </p>
+          </div>
+          <div>
+            <h3>Deadlocks, and how they are avoided</h3>
+            <ul>
+              <li>
+                Two opposing left-turners would each wait for the cars queued behind the other. A
+                driver therefore ignores cars that are stuck behind somebody standing at a line, and
+                opposing left-turners simply take turns.
+              </li>
+              <li>
+                Four drivers who stop at an all-way stop in the same instant are served clockwise
+                from the north. Real drivers settle it with a wave of the hand.
+              </li>
+              <li>
+                On the roundabout only cars already on the circle have priority, never a car waiting
+                at another entry, so four waiting drivers cannot all be waiting for each other. A
+                driver also stays out if a circulating car could no longer keep a safe distance
+                behind.
+              </li>
+              <li>
+                Give-way rules only ever point one way: straight on and right before left, main road
+                before side street. The highest-ranked waiting driver waits for nobody who is
+                waiting.
+              </li>
+            </ul>
+            <h3>Pedestrians</h3>
+            <p>
+              With pedestrians on, every arm has a zebra crossing one car length back from the
+              junction, and 120 people an hour turn up at each. They step out only when every
+              approaching car can still stop, cross in 6 s, and at the lights only while their arm
+              is on red. Drivers do not pull onto a zebra unless there is room to get off it again,
+              so the second car of a queue waits behind the crossing.
+            </p>
+            <h3>What this leaves out</h3>
+            <ul>
+              <li>
+                One lane per approach and no turn pockets. This is the big one: a left-turn lane or
+                a protected left phase would help the lights a great deal, and a two-lane roundabout
+                is a different animal.
+              </li>
+              <li>
+                Every driver is the same: one reaction time, one critical gap, no hesitation, no
+                risk-taking, no lorries, buses or bicycles.
+              </li>
+              <li>
+                Drivers never accept a shorter gap however long they have waited, so a starved entry
+                stays starved. Real drivers get impatient and real circulating drivers let people
+                in.
+              </li>
+              <li>Opposing left turns exclude each other; in a real junction they can pass.</li>
+              <li>
+                No U-turns, no blocked exits downstream, no neighbouring junctions and no signal
+                coordination.
+              </li>
+              <li>
+                Fixed cycle and split with no optimisation: the lights are as good as the two
+                sliders are set, and a good engineer would retime them for each demand.
+              </li>
+              <li>
+                Time moves in steps of 0.25 s, so gaps and headways are rounded up to the next
+                quarter second.
+              </li>
+              <li>
+                Delay is time lost; it says nothing about crashes, which is the usual argument for
+                roundabouts, or about land, cost, cyclists or people who cannot see.
+              </li>
+            </ul>
+            <h3>Where this comes from</h3>
+            <p>
+              P. G. Gipps, “A behavioural car-following model for computer simulation”,
+              <cite>Transportation Research Part B</cite> 15 (1981), 105–111. F. V. Webster,
+              <cite>Traffic Signal Settings</cite>, Road Research Technical Paper No. 39 (London:
+              HMSO, 1958). W. Brilon, N. Wu and L. Bondzio, “Unsignalized intersections in Germany:
+              a state of the art 1997” (Ruhr-University Bochum), for the Siegloch formula. L. A.
+              Rodegerdts and others,
+              <cite>Assessment of Roundabout Capacity Models for the Highway Capacity Manual</cite>,
+              FHWA-SA-15-070 (2015), for the Highway Capacity Manual curve and for measured critical
+              and follow-up headways, which average 4.7 s and 2.6 s at single-lane sites.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of single questions.
+        <a href="https://github.com/MehmetBurakTaskaya/crossflow">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Slower or faster</dd>
+        </div>
+        <div>
+          <dt><kbd>.</kbd></dt>
+          <dd>Pause and advance one second</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart the rush</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to the end</dd>
+        </div>
+        <div>
+          <dt><kbd>F</kbd></dt>
+          <dd>Follow the next car to arrive, or stop following</dd>
+        </div>
+        <div>
+          <dt><kbd>P</kbd></dt>
+          <dd>Pedestrians on or off</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>M</kbd></dt>
+          <dd>Run the demand curves again</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
