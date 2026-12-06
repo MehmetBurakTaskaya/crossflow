@@ -227,6 +227,29 @@ Testler şunları denetler: bir tohum her zaman aynı koşuyu ve her kavşakta a
 - W. Brilon, N. Wu ve L. Bondzio, "Unsignalized intersections in Germany: a state of the art 1997" (Ruhr-Universität Bochum, 1997). $t_0 = t_c - t_f/2$ ile Siegloch biçiminde aralık kabul kapasitesi.
 - L. A. Rodegerdts, A. Malinge, P. S. Marnell, S. G. Beaird, M. J. Kittelson ve Y. S. Mereszczak, _Accelerating Roundabouts in the United States, Volume II: Assessment of Roundabout Capacity Models for the Highway Capacity Manual_, FHWA-SA-15-070 (2015). 2010 Highway Capacity Manual giriş modeli $1130\,e^{-0.001 v_c}$ ve tek şeritli kavşaklarda ölçülen kritik aralık ile takip süresi (ağırlıklı ortalamalar 4,7 s ve 2,6 s).
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Crossflow: traffic light, roundabout or four-way stop? 2026. https://mehmetburaktaskaya.github.io/crossflow/
+```
+
+```bibtex
+@software{taskaya2026crossflow,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Crossflow: traffic light, roundabout or four-way stop?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/crossflow/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya

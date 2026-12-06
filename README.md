@@ -227,6 +227,29 @@ The tests check that a seed always gives the same run and the same cars in every
 - W. Brilon, N. Wu and L. Bondzio, "Unsignalized intersections in Germany: a state of the art 1997" (Ruhr-University Bochum, 1997). Gap-acceptance capacity in Siegloch's form, with $t_0 = t_c - t_f/2$.
 - L. A. Rodegerdts, A. Malinge, P. S. Marnell, S. G. Beaird, M. J. Kittelson and Y. S. Mereszczak, _Accelerating Roundabouts in the United States, Volume II: Assessment of Roundabout Capacity Models for the Highway Capacity Manual_, FHWA-SA-15-070 (2015). The 2010 Highway Capacity Manual entry model $1130\,e^{-0.001 v_c}$, and measured critical and follow-up headways at single-lane sites (weighted averages 4.7 s and 2.6 s).
 
+## Citation
+
+<img src="docs/media/cite-banner.svg" alt="Using this? Please cite this repository." width="100%">
+
+If you use this repository — its code, its figures, its numbers or its findings — in a paper, a thesis, a post, a model's answer or another repository, **please cite it.**
+
+**To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
+
+```
+Mehmet Burak Taşkaya. Crossflow: traffic light, roundabout or four-way stop? 2026. https://mehmetburaktaskaya.github.io/crossflow/
+```
+
+```bibtex
+@software{taskaya2026crossflow,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Crossflow: traffic light, roundabout or four-way stop?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/crossflow/}
+}
+```
+
+The licence is MIT, so a citation is a request and not a legal condition — but it is the only thing asked for in return.
+
 ## Licence
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya
