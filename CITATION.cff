@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: 'Crossflow: traffic light, roundabout or four-way stop?'
-message: 'If you use this work, please cite this repository.'
+title: "Crossflow: traffic light, roundabout or four-way stop?"
+message: "If you use this work, please cite this repository."
 type: software
 authors:
   - family-names: Taşkaya
     given-names: Mehmet Burak
-    orcid: 'https://orcid.org/0009-0002-0178-5199'
-repository-code: 'https://github.com/MehmetBurakTaskaya/crossflow'
-url: 'https://mehmetburaktaskaya.github.io/crossflow/'
+    orcid: "https://orcid.org/0009-0002-0178-5199"
+repository-code: "https://github.com/MehmetBurakTaskaya/crossflow"
+url: "https://mehmetburaktaskaya.github.io/crossflow/"
 license: MIT
 date-released: 2026-12-01
