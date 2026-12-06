@@ -238,7 +238,6 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 ```
 Mehmet Burak Taşkaya. Crossflow: traffic light, roundabout or four-way stop?
 2026. https://mehmetburaktaskaya.github.io/crossflow/
-ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
