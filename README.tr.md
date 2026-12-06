@@ -249,7 +249,7 @@ Mehmet Burak Taşkaya. Crossflow: traffic light, roundabout or four-way stop?
 }
 ```
 
-Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+Zorunlu olmadığı yerlerde de lütfen atıf verin — atıf, bu çalışmanın kaynağına kadar izlenebilir kalmasının yoludur ve bu çalışmanın sizden istediği tek şey de bu.
 
 ## Lisans
 
